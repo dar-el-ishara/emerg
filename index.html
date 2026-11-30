@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<title>طوارئ الملعب</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --bg:#F6F3EC; --card:#FFFFFF; --ink:#211D17; --muted:#6E6559;
+    --line:#E8E1D3; --teal:#1E7A6B; --teal-d:#145C50; --teal-soft:#E3F1ED;
+    --amber:#C07A2E; --amber-soft:#FAEEDF; --red:#A8402F; --red-soft:#FBEAE6;
+    --r:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Arial",sans-serif;
+    font-size:17px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px 90px}
+  /* ---------- PIN ---------- */
+  #pin{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px}
+  .pinbox{width:100%;max-width:340px;text-align:center}
+  .pinlogo{width:74px;height:74px;border-radius:22px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 16px;box-shadow:0 10px 24px rgba(30,122,107,.22)}
+  .pinbox h1{font-size:26px;margin:0 0 6px;letter-spacing:-.2px}
+  .pinbox p{color:var(--muted);font-size:15px;margin:0 0 22px}
+  .dots{display:flex;gap:12px;justify-content:center;margin-bottom:22px;direction:ltr}
+  .dot{width:14px;height:14px;border-radius:50%;background:#DCD5C6;transition:.15s}
+  .dot.on{background:var(--teal);transform:scale(1.12)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr}
+  .pad button{border:0;background:#fff;border-radius:16px;height:58px;font-size:22px;font-family:inherit;color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(33,29,23,.05);cursor:pointer}
+  .pad button:active{transform:scale(.97);background:var(--teal-soft)}
+  .pad .wide{font-size:16px;color:var(--muted)}
+  .pinerr{color:var(--red);font-size:14px;height:20px;margin-top:12px}
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 72%,rgba(246,243,236,0));padding:18px 0 8px}
+  .bar{display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+  .mark{width:42px;height:42px;border-radius:13px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 auto}
+  .brand b{display:block;font-size:19px;line-height:1.25}
+  .brand span{display:block;font-size:12.5px;color:var(--muted);line-height:1.3}
+  .back{border:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-family:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+  /* ---------- home ---------- */
+  .hero{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:8px 0 18px}
+  .hero h2{margin:0 0 6px;font-size:22px;line-height:1.35}
+  .hero p{margin:0;color:var(--muted);font-size:15.5px}
+  .rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:var(--teal-soft);color:var(--teal-d);border-radius:999px;padding:6px 12px;font-size:13.5px}
+  .sect-title{font-size:14px;color:var(--muted);margin:22px 4px 10px;font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:118px}
+  .tile:active{transform:scale(.985)}
+  .tile .ic{width:36px;height:36px;border-radius:11px;background:var(--amber-soft);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .tile b{font-size:16px;line-height:1.4}
+  .tile small{color:var(--muted);font-size:12.5px;line-height:1.45}
+  .tile.full{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:0}
+  .tile.full .ic{background:var(--teal-soft);color:var(--teal-d)}
+  /* ---------- section ---------- */
+  .sechead{margin:6px 0 16px}
+  .sechead h2{font-size:24px;margin:0 0 4px;line-height:1.35}
+  .sechead p{margin:0;color:var(--muted);font-size:15px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+  .card h3{margin:0 0 10px;font-size:17.5px;line-height:1.45}
+  .card ul{margin:0;padding-inline-start:20px}
+  .card li{margin:0 0 9px;font-size:15.5px;line-height:1.72}
+  .card li:last-child{margin-bottom:0}
+  .card p{margin:0 0 10px;font-size:15.5px}
+  .card p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:11.5px;border-radius:999px;padding:2px 9px;margin-bottom:9px;font-weight:600}
+  .tag.book{background:var(--teal-soft);color:var(--teal-d)}
+  .tag.prac{background:var(--amber-soft);color:var(--amber)}
+  .tag.warn{background:var(--red-soft);color:var(--red)}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:600}
+  .note{background:var(--amber-soft);border-radius:14px;padding:13px 14px;font-size:14.5px;color:#7A4A16;margin-top:10px;line-height:1.65}
+  .note.green{background:var(--teal-soft);color:var(--teal-d)}
+  .note.red{background:var(--red-soft);color:var(--red)}
+  /* ---------- tools ---------- */
+  label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+  input[type=number]{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 14px;font-family:inherit;font-size:17px;color:var(--ink)}
+  .field{margin-bottom:12px}
+  .btn{width:100%;border:0;background:var(--teal);color:#fff;border-radius:14px;padding:15px;font-family:inherit;font-size:16.5px;font-weight:600;cursor:pointer;margin-top:4px}
+  .btn:active{background:var(--teal-d)}
+  .out{margin-top:14px;font-size:15.5px}
+  .out .kv b{color:var(--teal-d)}
+  .src{font-size:14px;color:var(--muted);line-height:1.7}
+  .src b{color:var(--ink)}
+  .hidden{display:none!important}
+  footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="pin">
+  <div class="pinbox">
+    <div class="pinlogo"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3v4.2M19.6 9.7l-4.2 0M17 19l-2.9-3.3M7 19l2.9-3.3M4.4 9.7l4.2 0"/></svg></div>
+    <h1>طوارئ الملعب</h1>
+    <p>اكتب الـ PIN عشان تدخل</p>
+    <div class="dots" id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+    <div class="pad" id="pad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="del" class="wide">مسح</button><button data-k="0">0</button><button data-k="ok" class="wide">دخول</button>
+    </div>
+    <div class="pinerr" id="pinerr"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <div class="mark"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 3v4.2M19.6 9.7l-4.2 0M17 19l-2.9-3.3M7 19l2.9-3.3M4.4 9.7l4.2 0"/></svg></div>
+        <div><b>طوارئ الملعب</b><span>ارتجاج، قلب، إسعاف أولي</span></div>
+      </div>
+      <button class="back hidden" id="back">رجوع</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+  <footer>طوارئ الملعب · نسخة 1</footer>
+</div>
+
+<script>
+
+const ICONS = {"start": "M5 3v18M5 4h12l-2.5 3.5L17 11H5", "basics": "M4 15a8 5 0 0 1 16 0v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z M8 15h8", "training": "M13 4a2 2 0 1 0 0 .01 M12 8l-2 4 3 2 1 5 M10 12l-4 1 M13 14l4-2", "match": "M8 4h8v5a4 4 0 0 1-8 0z M12 13v4 M9 20h6 M6 5H4v3a3 3 0 0 0 3 3 M18 5h2v3a3 3 0 0 1-3 3", "water": "M12 3s6 6.6 6 10a6 6 0 0 1-12 0c0-3.4 6-10 6-10z", "kids": "M12 4a2.5 2.5 0 1 0 0 .01 M12 9v6 M8 21l4-4 4 4 M9 12h6", "supp": "M10.5 3.5l10 10-7 7-10-10z M14 7l-3.5 3.5", "weight": "M12 3v18 M4 7h16 M4 7l-3 6h6z M20 7l3 6h-6z", "food": "M12 3a9 9 0 1 0 0 .01 M12 7a5 5 0 1 0 0 .01", "myths": "M12 3a9 9 0 1 0 0 .01 M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.8 M12 17h.01", "calc": "M5 3h14v18H5z M8 7h8 M8 11h.01 M12 11h.01 M16 11h.01 M8 15h.01 M12 15h.01 M16 15h.01", "src": "M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z M8 3v18"};
+Object.assign(ICONS, {
+ "heart": "M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z",
+ "head": "M12 4a6 6 0 0 1 6 6c0 2-1 3-1 5v3H9v-3c0-2-1-3-1-5a6 6 0 0 1 6-6z M10 21h4",
+ "arrow": "M5 12h13 M13 6l6 6-6 6",
+ "plan": "M6 4h12v16H6z M9 9h6 M9 13h6 M9 17h4",
+ "kit": "M9 6l3-2 3 2 M5 8h14v12H5z M9 12h6 M12 9v6",
+ "bag": "M5 8h14v12H5z M9 8V6a3 3 0 0 1 6 0v2 M12 12v4"
+});
+function svg(k, sz){
+  const d = ICONS[k] || ICONS.start;
+  return '<svg viewBox="0 0 24 24" width="'+(sz||20)+'" height="'+(sz||20)+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+}
+
+const SECTIONS = [
+ {
+  "id": "start",
+  "ico": "start",
+  "t": "ابدأ من هنا",
+  "sub": "5 قواعد في أي طارئ",
+  "cards": [
+   {
+    "tag": "warn",
+    "h": "القواعد الخمسة",
+    "b": [
+     "وقّف اللعب فوراً: صفّر أو نادي على اللاعبين يوقفوا.",
+     "اتصل بالإسعاف 123. متستناش تشوف هيحصل إيه.",
+     "لو فيه شك في الرقبة أو الراس، متحركش اللاعب من مكانه.",
+     "اطلب الـ AED (جهاز الصدمات) لو موجود في النادي أو الملعب.",
+     "متسيبش اللاعب لوحده ولا لحظة لحد ما الإسعاف يوصل."
+    ]
+   },
+   {
+    "tag": "fifa",
+    "h": "قاعدة FIFA الأساسية",
+    "b": [
+     "في خطة الطوارئ الرسمية بتاعة FIFA: أول أولوية للفريق الطبي دايماً هي تقييم احتمال سكتة قلبية مفاجئة.",
+     "أي لاعب واقع ومش بيرد على حد = تعامل معاه كأنه سكتة قلبية لحد ما يثبت العكس.",
+     "الترتيب: تأكد إن فيه علامات حياة (تنفس وحركة) وبعدها اتعامل.",
+     "لو مفيش علامات حياة: ابدأ ضغطات صدر مستمرة واطلب جهاز الصدمات فوراً."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "قبل الموسم، مش وقت الطارئ",
+    "b": [
+     "اعرف رقم أقرب مستشفى وعنوانه، واكتبهم في ورقة في شنطة الإسعاف.",
+     "اعرف مين في النادي عنده تدريب إسعاف، ومين بيعرف يستخدم الـ AED.",
+     "اتفق مين بيتصل بالإسعاف ومين بيبعد الأطفال ومين بيكلم الأهل.",
+     "راجع الخطة دي مع الفريق مرة كل فترة، مش مرة في السنة."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sca",
+  "ico": "heart",
+  "t": "السكتة القلبية المفاجئة",
+  "sub": "أخطر دقيقة في الملعب",
+  "cards": [
+   {
+    "tag": "fifa",
+    "h": "إزاي تعرفها",
+    "b": [
+     "اللاعب بيقع فجأة وبيفقد الوعي، ومش بيرد على أي نداء أو لمس.",
+     "التنفس مش طبيعي أو مش موجود خالص.",
+     "مفيش نبض في الرقبة (بس متضيّعش وقت في البحث عن النبض أكتر من 10 ثواني).",
+     "الفيفا بتقسم السبب لنوعين: قلبي (أشهره اضطراب في كهرباء القلب) أو نقص أكسجين (انسداد مجرى الهواء)."
+    ]
+   },
+   {
+    "tag": "fifa",
+    "h": "خطوات الضغطات",
+    "b": [
+     "نزّل اللاعب على ضهره على أرض مستوية، وانت اقعد على ركبك جنب صدره.",
+     "حط كف إيدك في نص الصدر بين الحلمتين، وصوابع الإيد التانية متشبكة، والصوابع مرفوعة عن الصدر.",
+     "اضغط بقوة وبسرعة: حوالي 100 ضغطة في الدقيقة.",
+     "الطريقة الرسمية: 30 ضغطة و2 نفس صناعي، أو ضغطات مستمرة بس (لو مش عايز/مش قادر تعمل تنفس صناعي).",
+     "بدّل مع حد تاني كل دقيقتين عشان التعب ميقللش قوة الضغط.",
+     "متوقفش الضغطات غير لو لازم، وكمّل لحد ما الإسعاف يوصل."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "جهاز الصدمات (AED)",
+    "b": [
+     "شغّل الجهاز وامشي على كلامه بالحرف: بيقولك تحط اللزقات فين وامتى تبعد عن اللاعب.",
+     "متلمسش اللاعب وقت التحليل أو الصدمة.",
+     "بعد الصدمة كمّل ضغطات على طول.",
+     "لو الجهاز مش موجود، كمّل ضغطات لحد ما الإسعاف يوصل. الضغطات لوحدها بتنقذ حياة."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "conc",
+  "ico": "head",
+  "t": "الارتجاج",
+  "sub": "شك = خروج",
+  "cards": [
+   {
+    "tag": "fifa",
+    "h": "علامات لازم تعرفها",
+    "b": [
+     "صداع أو إحساس بضغط في الراس.",
+     "غثيان أو ترجيع.",
+     "زغللة أو شوف حاجتين أو رؤية مش واضحة.",
+     "مشكلة في التوازن أو دوخة أو عدم ثبات.",
+     "حساسية للضوء أو الصوت.",
+     "مشاكل في الذاكرة، أو تشويش، أو نعاس ومش قادر يركز.",
+     "مشاكل في النوم بعد الإصابة."
+    ]
+   },
+   {
+    "tag": "fifa",
+    "h": "قاعدة FIFA",
+    "b": [
+     "لو فيه أي شك في ارتجاج، اللاعب بيتشال من الماتش أو التمرين فوراً ويتقيّم.",
+     "ممنوع يرجع لنفس الماتش، حتى لو حس إنه كويس بعد دقيقتين.",
+     "الارتجاج ممكن يظهر على طول أو بعد دقايق أو أيام.",
+     "الفحص لازم يشمل الرقبة والتوازن، لأن أعراض الارتجاج مش بتفرّق لوحدها بينه وبين إصابة الرقبة."
+    ]
+   },
+   {
+    "tag": "warn",
+    "h": "ممنوع تماماً",
+    "b": [
+     "متقولش للاعب «كمّل، انت راجل».",
+     "متسيبوش يكمل تدريب فيه احتكاك في نفس اليوم.",
+     "متديلوش مسكن ويقولك خلاص كويس ورجع يلعب.",
+     "أي ضربة على الراس عند طفل: بلّغ الأهل في نفس اليوم، واكتبها."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rtp",
+  "ico": "arrow",
+  "t": "العودة للعب",
+  "sub": "6 مراحل بعد الارتجاج",
+  "cards": [
+   {
+    "tag": "fifa",
+    "h": "المراحل الستة",
+    "b": [
+     "1. راحة نسبية: نشاط يومي عادي بدون حاجة تزوّد الأعراض (مشي 10 دقايق مثلاً).",
+     "2. مجهود خفيف: دراجة ثابتة 25-40 دقيقة بشدة خفيفة، وتمدد وتوازن.",
+     "3. تمارين خاصة بالكورة: جري على الملعب، تمرير وتسديد خفيف، بدون احتكاك.",
+     "4. تدريب كورة بدون احتكاك: مجموعات صغيرة، بدون التحام ولا راس.",
+     "5. تدريب باحتكاك متحكم: التحام تدريجي وضرب راس محدود، وبعد موافقة طبية.",
+     "6. تدريب كامل وماتش بعد موافقة طبية."
+    ]
+   },
+   {
+    "tag": "fifa",
+    "h": "شرط الانتقال بين المراحل",
+    "b": [
+     "كل مرحلة بتتعمل 24 ساعة على الأقل، ولو الأعراض رجعت ترجع مرحلة لورا.",
+     "الموافقة الطبية مطلوبة قبل المرحلة 1 وقبل المرحلة 6.",
+     "الطفل مش بيرجع للاحتكاك الكامل بمزاج المدرب.",
+     "لو الأعراض مش بتروح، لازم دكتور متخصص في المخ والأعصاب."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "دور المدرب",
+    "b": [
+     "انت مش اللي بتقرر إنه كويس — الدكتور هو اللي بيقرر.",
+     "دورك: تمنع الاحتكاك، وتعمل له تمرين بديل خفيف، وتتابع مع الأهل.",
+     "اكتب تاريخ الإصابة والأعراض في ورقة، ده بيساعد الدكتور."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eap",
+  "ico": "plan",
+  "t": "خطة الطوارئ",
+  "sub": "قبل ما الكورة تتدحرج",
+  "cards": [
+   {
+    "tag": "fifa",
+    "h": "الخطة اللي FIFA بتطلبها",
+    "b": [
+     "اسم المكان ووقت بداية الماتش.",
+     "عنوان ورقم أقرب مستشفى ورقم الإسعاف.",
+     "أسماء المسؤولين: مين بيعمل الإنعاش، مين بيتصل، مين بيجيب الـ AED، مين بيبعد الجمهور والأطفال.",
+     "ترتيب الأولويات: تقييم التنفس والدورة الدموية، بعدها الراس والرقبة، وبعدها باقي الجسم.",
+     "الأولوية دايماً: اشتباه سكتة قلبية قبل أي حاجة تانية."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "نسخة مبسطة لناديك",
+    "b": [
+     "ورقة واحدة فيها: أرقام الطوارئ، أقرب مستشفى، مكان شنطة الإسعاف، مكان الـ AED، وأسماء 3 أشخاص مسؤولين.",
+     "علّقها في غرفة الملابس، وصوّرها على موبايلك.",
+     "قبل كل ماتش: اتأكد إن الموبايل مشحون وإن حد من الأهل أو الإداريين موجود.",
+     "لو الملعب بعيد أو في الصحرا: خد معاك مية كفاية وحد عنده عربية."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "firstaid",
+  "ico": "kit",
+  "t": "إسعافات أولية",
+  "sub": "اللي بيحصل كتير في التمرين",
+  "cards": [
+   {
+    "tag": "prac",
+    "h": "نزيف",
+    "b": [
+     "ضغط مباشر بقفاز أو شاش نضيف على الجرح، وارفع الجزء المصاب لو ممكن.",
+     "متشيلش الشاش اللي اتشبع دم، حط طبقة تانية فوقه.",
+     "نزيف مش بيقف: اتصل بالإسعاف."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "التواء أو شك في كسر",
+    "b": [
+     "وقّف اللعب، ومتحركش المكان المصاب.",
+     "كمّدات باردة 15-20 دقيقة (ملفوفة في قماش، مش تلج مباشر على الجلد).",
+     "ارفع الرجل وثبّتها، ولو فيه تشوه واضح أو مش قادر يحط وزنه: مستشفى.",
+     "ممنوع «تفرك» المكان أو تحاول ترجّعه لمكانه."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "ضربة شمس أو إجهاد حراري",
+    "b": [
+     "نقله لمكان ظل، وفك الهدوم، وكمّدات باردة على الرقبة والإبط.",
+     "لو مش بيرد أو جسمه سخن جداً وجلده ناشف: اتصل بالإسعاف فوراً.",
+     "مية وشرب بس لو هو واعي وقادر يبلع.",
+     "الوقاية: مية قبل وأثناء التمرين، وتقليل الشدة في الحر."
+    ]
+   },
+   {
+    "tag": "prac",
+    "h": "حاجات تانية",
+    "b": [
+     "تشنجات (صرع): ابعد الحاجات الصلبة، متحطش حاجة في فمه، ومتكتّرش عليه، وسيبه لحد ما يخلص.",
+     "سن مكسور: حطه في لبن أو محلول ملح وروح لدكتور أسنان في نفس اليوم.",
+     "نزيف من الأنف: اقعد واميل لقدام، واقرص على الجزء الطري من الأنف 10 دقايق.",
+     "بلع لسان: دي خرافة. اللاعب الفاقد الوعي بيتحط في وضع الإفاقة الجانبي لو بيتنفس."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kit",
+  "ico": "bag",
+  "t": "شنطة الإسعاف",
+  "sub": "إيه لازم يكون فيها",
+  "cards": [
+   {
+    "tag": "prac",
+    "h": "الأساسيات",
+    "b": [
+     "شاش وبلاستر ولاصق طبي، وقفازات نضيفة.",
+     "كمادات باردة (أكياس تلج فوري)، ورباط ضاغط ورباط مطاطي.",
+     "مطهر للجروح، ومقص، وبنسة.",
+     "مية للشرب ومية لغسل الجرح.",
+     "ورقة فيها أرقام الطوارئ وأقرب مستشفى، وقلم."
+    ]
+   },
+   {
+    "tag": "warn",
+    "h": "حاجات مهمة",
+    "b": [
+     "مفيش أدوية للأطفال من غير إذن الأهل ووصفة طبيب.",
+     "شنطة الإسعاف مش بديل عن الإسعاف ولا عن دكتور.",
+     "لو النادي عنده AED، لازم حد مدرّب يعرف يستخدمه، وميكونش مقفول في دولاب.",
+     "راجع الشنطة كل شهر: الشاش بايظ؟ الكمادات خلصت؟"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "plan",
+  "ico": "plan",
+  "t": "ترتيب التصرف",
+  "sub": "خطة سريعة في الطارئ",
+  "cards": []
+ },
+ {
+  "id": "src",
+  "ico": "src",
+  "t": "المصادر",
+  "sub": "الوثائق اللي اتكتبت منها",
+  "cards": [
+   {
+    "tag": "fifa",
+    "h": "وثائق FIFA",
+    "b": [
+     "FIFA Concussion Protocol for Medical Staff (أغسطس 2024، حملة Suspect and Protect): digitalhub.fifa.com/m/11dc529ca641c307/original/FIFA-Medical-Concussion-Protocol.pdf",
+     "نفس الملف فيه ملصق FIFA Pre-Match Emergency Action Plan، ومنه جاية قواعد الطوارئ والترتيب.",
+     "FIFA Football Emergency Medicine Manual — فصل السكتة القلبية والإنعاش (نسخة PDF منشورة على موقع تالت، مش على موقع FIFA نفسه، فاعتبر الرابط مرجع للمحتوى بس)."
+    ]
+   },
+   {
+    "tag": "warn",
+    "h": "حدود لازم تعرفها",
+    "b": [
+     "صفحة FIFA الطبية بالعربي (ar.fifa.com/ar/health-and-medical/resources) بتفتح بالجافاسكريبت، فمقدرتش أقرا محتواها — بنيت التطبيق على ملفات FIFA الرسمية اللي فوق.",
+     "الأرقام الطبية هنا ملخصة من وثائق FIFA، وبعض تفاصيل الإسعافات الأولية (الكمادات، السن المكسور، التشنجات) من إرشادات إسعاف عامة، مش من FIFA.",
+     "التطبيق مش بديل عن دورة إسعاف أولي وCPR عملية. لو المدرب مش متدرب، لازم يتدرب.",
+     "رقم الإسعاف في مصر 123 (اتأكد منه قبل كل موسم، الأرقام بتتغير).",
+     "الفيفا بتطلب من الأطباء فقط تنفيذ بروتوكول الارتجاج الكامل؛ المدرب دوره: يشيل اللاعب ويبلّغ."
+    ]
+   }
+  ]
+ }
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+let cur = null;
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function renderHome(){
+  cur = null;
+  $('#back').classList.add('hidden');
+  let h = `<section class="hero">
+    <h2>أهلاً كابتن</h2>
+    <p>الطوارئ الطبية في الملعب: سكتة قلبية، ارتجاج، إسعافات أولية — من وثائق FIFA الطبية، بالعربي وبكلامي.</p>
+    <div class="rules">
+      <span class="chip">وقّف اللعب</span>
+      <span class="chip">123</span>
+      <span class="chip">شك = خروج</span>
+      <span class="chip">AED</span>
+    </div>
+  </section>
+  <div class="sect-title">الأقسام</div>
+  <div class="grid">`;
+  SECTIONS.forEach(s=>{
+    h += `<div class="tile" data-id="${s.id}">
+      <div class="ic">${svg(s.ico)}</div>
+      <b>${s.t}</b>
+      <small>${s.sub}</small>
+    </div>`;
+  });
+  h += `</div>`;
+  app.innerHTML = h;
+  app.querySelectorAll('.tile').forEach(el=>el.onclick=()=>renderSection(el.dataset.id));
+  window.scrollTo(0,0);
+}
+
+function renderSection(id){
+  const s = SECTIONS.find(x=>x.id===id);
+  cur = id;
+  $('#back').classList.remove('hidden');
+  let h = `<div class="sechead"><h2 style="display:flex;align-items:center;gap:9px">${svg(s.ico,24)} ${s.t}</h2><p>${s.sub}</p></div>`;
+  if(id==='plan'){ h += calcUI(); }
+  else {
+    s.cards.forEach(c=>{
+      h += `<div class="card">`;
+      if(c.tag==='book') h += `<span class="tag book">من الكتاب</span>`;
+      if(c.tag==='prac') h += `<span class="tag prac">تطبيق عملي</span>`;
+      if(c.tag==='warn') h += `<span class="tag warn">خد بالك</span>`;
+      h += `<h3>${c.h}</h3><ul>` + c.b.map(x=>`<li>${x}</li>`).join('') + `</ul></div>`;
+    });
+  }
+  app.innerHTML = h;
+  if(id==='plan') wireCalc();
+  window.scrollTo(0,0);
+}
+
+function calcUI(){
+  return `<div class="card">
+    <h3>ترتيب التصرف في الطارئ</h3>
+    <div class="kv"><span>1. وقّف اللعب</span><b>فوراً</b></div>
+    <div class="kv"><span>2. اتصل 123</span><b>قبل أي حاجة</b></div>
+    <div class="kv"><span>3. اللاعب مش بيرد؟</span><b>اشتباه سكتة قلبية</b></div>
+    <div class="kv"><span>4. مفيش تنفس طبيعي</span><b>ضغطات صدر + AED</b></div>
+    <div class="kv"><span>5. ضربة على الراس</span><b>خروج من الماتش</b></div>
+    <div class="note green">متسيبش اللاعب لوحده، ومتحركش الرقبة لو فيه شك في إصابة رقبة.</div>
+  </div>`;
+}
+
+function wireCalc(){}
+
+/* ---------- PIN ---------- */
+let entry = '';
+const dots = document.querySelectorAll('#dots .dot');
+function paint(){ dots.forEach((d,i)=>d.classList.toggle('on', i<entry.length)); }
+function unlock(){ $('#pin').style.display='none'; try{localStorage.setItem('emg_ok','1');}catch(e){} renderHome(); }
+function press(k){
+  if(k==='del'){ entry = entry.slice(0,-1); paint(); return; }
+  if(k==='ok'){ check(); return; }
+  if(entry.length<6){ entry += k; paint(); if(entry.length===6) check(); }
+}
+function check(){
+  if(entry==='203208'){ $('#pinerr').textContent=''; unlock(); }
+  else { $('#pinerr').textContent='الرقم غلط، جرب تاني'; entry=''; paint(); }
+}
+document.getElementById('pad').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return; press(b.dataset.k);
+});
+document.addEventListener('keydown', e=>{
+  if($('#pin').style.display==='none') return;
+  if(/^[0-9]$/.test(e.key)) press(e.key);
+  else if(e.key==='Backspace') press('del');
+  else if(e.key==='Enter') press('ok');
+});
+
+$('#back').onclick = ()=> renderHome();
+
+let saved=''; try{saved=localStorage.getItem('emg_ok')||'';}catch(e){}
+if(saved==='1' || location.hash.indexOf('#demo')===0){ unlock();
+  const parts = location.hash.split('/');
+  if(parts[1]) renderSection(parts[1]);
+  if(parts[1]==='calc' && parts[2]){
+    const wEl=document.getElementById('w'); if(wEl){ wEl.value=parts[2]; document.getElementById('go').click(); }
+    if(parts[3]){ const b=document.getElementById('wb'),a=document.getElementById('wa'),d=document.getElementById('wd'),m=document.getElementById('wm');
+      if(b&&parts[3]){ b.value=parts[3]; a.value=parts[4]||''; d.value=parts[5]||''; m.value=parts[6]||''; document.getElementById('go2').click(); } }
+  }
+}
+else { renderHome(); $('#pin').style.display='flex'; }
+
+/* service worker */
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
